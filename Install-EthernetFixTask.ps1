@@ -25,8 +25,9 @@ Write-Host "Creating scheduled task '$TaskName'..."
 # Create the action - run PowerShell with the script
 $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$ScriptPath`""
 
-# Create trigger - every 5 minutes
-$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration ([TimeSpan]::MaxValue)
+# Create trigger - every 5 minutes, indefinitely
+# Note: Using 9999 days as "indefinite" since [TimeSpan]::MaxValue exceeds Task Scheduler limits
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 9999)
 
 # Create principal - run as SYSTEM with highest privileges (needed to restart adapter)
 $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
